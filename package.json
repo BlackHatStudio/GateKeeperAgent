@@ -1,0 +1,23 @@
+{
+  "name": "gatekeeper-agent",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "pg:smoke": "node scripts/pg_smoke_test.js",
+    "sync:once": "node dist/index.js --once"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "mssql": "^10.0.0",
+    "pg": "^8.11.3"
+  },
+  "devDependencies": {
+    "@types/mssql": "^9.1.8",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.10.9",
+    "typescript": "^5.6.3"
+  }
+}

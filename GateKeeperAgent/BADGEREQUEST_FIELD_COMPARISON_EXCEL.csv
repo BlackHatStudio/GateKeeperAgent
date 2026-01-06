@@ -1,0 +1,95 @@
+BadgeRequest Table Field Comparison - PostgreSQL vs SQL Server,,,,,
+Generated: 2025-01-27 (Final rebuild with verified SQL Server schema),,,,,
+,,,,,
+=====================================================================================,,,,,
+1. BADGEREQUEST TABLE COMPARISON,,,,,
+Source: PostgreSQL public.BadgeRequest ↔ Target: SQL Server gk.BadgeRequest,,,,,
+Direct table-to-table comparison,,,,,
+,,,,,
+PostgreSQL Field,PostgreSQL Data Type,SQL Server Field,SQL Server Data Type,Mapping Status,Notes
+RequestID,SERIAL (INTEGER),RequestID,INT IDENTITY(1,1),✅ MAPPED,Primary Key - PostgreSQL SERIAL → SQL Server IDENTITY
+(not in PostgreSQL),N/A,RequestID_old,INT NULL,❌ SQL SERVER ONLY,Old RequestID preserved after migration
+MotivaApproverID,BIGINT NULL,MotivaApproverID,BIGINT NULL,✅ MAPPED,Foreign Key to Approver table
+requestStatus,VARCHAR(50) NOT NULL DEFAULT 'pending',requestStatus,NVARCHAR(50) NOT NULL DEFAULT 'pending',✅ MAPPED,Check constraint: 'pending', 'approved', 'rejected'
+RequestType,VARCHAR(50) NULL,RequestType,NVARCHAR(50) NULL,✅ MAPPED,Check constraint: 'New Request', 'Renewal'
+JobStart,DATE NULL,JobStart,DATE NULL,✅ MAPPED,Date field - same type in both databases
+JobEnd,DATE NULL,JobEnd,DATE NULL,✅ MAPPED,Date field - same type in both databases
+JobDescription,TEXT NULL,JobDescription,NVARCHAR(MAX) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(MAX)
+AfterHours,VARCHAR(10) NULL,AfterHours,NVARCHAR(10) NULL,✅ MAPPED,Check constraint: 'yes', 'no'
+ISNetStatus,BIGINT NULL,ISNetStatus,BIGINT NULL,✅ MAPPED,Foreign Key to IsNetStatus table
+WorkDepartment,BIGINT NULL,WorkDepartment,BIGINT NULL,✅ MAPPED,Foreign Key to WorkDepartment table
+companyID,BIGINT NULL,companyID,BIGINT NULL,✅ MAPPED,Foreign Key to Company table
+SubContractor,TEXT NULL,SubContractor,NVARCHAR(500) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(500)
+created_at,TIMESTAMPTZ NOT NULL DEFAULT NOW(),created_at,DATETIME2 NOT NULL DEFAULT GETDATE(),✅ MAPPED,PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2
+updated_at,TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at,DATETIME2 NOT NULL DEFAULT GETDATE(),✅ MAPPED,Auto-updated via triggers
+facilityID,BIGINT NULL,facilityID,BIGINT NULL,✅ MAPPED,Foreign Key to Facility table
+submitted_by_user_id,INTEGER NULL,submitted_by_user_id,INT NULL,✅ MAPPED,PostgreSQL INTEGER = SQL Server INT
+synced_to_secure,BOOLEAN NULL,synced_to_portal,BIT NULL,✅ MAPPED,Field name differs: synced_to_secure → synced_to_portal (opposite direction)
+synced_to_secure_at,TIMESTAMPTZ NULL,synced_to_portal_at,DATETIME2 NULL,✅ MAPPED,Field name differs: synced_to_secure_at → synced_to_portal_at
+internal_request_id,BIGINT NULL,internal_request_id,BIGINT NULL,✅ MAPPED,Stores cross-reference ID
+last_modified_by,TEXT NULL,last_modified_by,NVARCHAR(MAX) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(MAX)
+sync_version,INTEGER NULL,sync_version,INT NULL,✅ MAPPED,PostgreSQL INTEGER = SQL Server INT
+,,,,,
+=====================================================================================,,,,,
+2. BADGEREQUEST_CONTRACTOR TABLE COMPARISON,,,,,
+Source: PostgreSQL public.BadgeRequest_Contractor ↔ Target: SQL Server gk.BadgeRequest_Contractor,,,,,
+Direct table-to-table comparison,,,,,
+,,,,,
+PostgreSQL Field,PostgreSQL Data Type,SQL Server Field,SQL Server Data Type,Mapping Status,Notes
+id,SERIAL (INTEGER),id,INT IDENTITY(1,1),✅ MAPPED,Primary Key - PostgreSQL SERIAL → SQL Server IDENTITY
+RequestID,INTEGER NOT NULL,RequestID,INT NOT NULL,✅ MAPPED,Foreign Key to BadgeRequest - CASCADE DELETE
+ContractorID,BIGINT NULL,ContractorID,BIGINT NULL,✅ MAPPED,Foreign Key to Contractor table
+lastName,VARCHAR(100) NULL,lastName,NVARCHAR(100) NULL,✅ MAPPED,PostgreSQL VARCHAR = SQL Server NVARCHAR
+firstName,VARCHAR(100) NULL,firstName,NVARCHAR(100) NULL,✅ MAPPED,PostgreSQL VARCHAR = SQL Server NVARCHAR
+contractorname,VARCHAR(202) NULL,contractorname,NVARCHAR(202) NULL,✅ MAPPED,Auto-populated via trigger: lastName + ', ' + firstName
+AccessTypeID,BIGINT NULL,AccessTypeID,BIGINT NULL,✅ MAPPED,Foreign Key to AccessType table
+vehicle_type,TEXT NULL,vehicle_type,NVARCHAR(100) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(100)
+vehicle_color,TEXT NULL,vehicle_color,NVARCHAR(100) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(100)
+vehicle_license_plate,TEXT NULL,vehicle_license_plate,NVARCHAR(50) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(50)
+GateID,BIGINT NULL,GateID,BIGINT NULL,✅ MAPPED,Foreign Key to Gate table
+created_at,TIMESTAMPTZ NOT NULL DEFAULT NOW(),created_at,DATETIME2 NOT NULL DEFAULT GETDATE(),✅ MAPPED,PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2
+updated_at,TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at,DATETIME2 NOT NULL DEFAULT GETDATE(),✅ MAPPED,Auto-updated via triggers
+processedDate,TIMESTAMPTZ NULL,processedDate,DATETIME2 NULL,✅ MAPPED,PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2
+badgeProcessor,TEXT NULL,badgeProcessor,NVARCHAR(200) NULL,✅ MAPPED,PostgreSQL TEXT = SQL Server NVARCHAR(200)
+badgeAction,VARCHAR(50) NULL,badgeAction,NVARCHAR(50) NULL,✅ MAPPED,Check constraint: 'Updated', 'Printed'
+,,,,,
+=====================================================================================,,,,,
+SUMMARY OF FIELD MAPPINGS,,,,,
+,,,,,
+Table,PostgreSQL Fields,SQL Server Fields,Mapped Fields,Unmapped Fields
+BadgeRequest,20 fields,22 fields,20 mapped,1 SQL Server only (RequestID_old) 1 field name difference (synced_to_secure → synced_to_portal)
+BadgeRequest_Contractor,15 fields,15 fields,15 mapped,0 unmapped
+,,,,,
+=====================================================================================,,,,,
+DATA TYPE MAPPINGS,,,,,
+,,,,,
+PostgreSQL Type,SQL Server Type,Notes
+SERIAL,IDENTITY(1,1),Auto-increment primary key
+INTEGER,INT,Same concept different name
+BIGINT,BIGINT,Identical
+VARCHAR(n),NVARCHAR(n),PostgreSQL VARCHAR = SQL Server NVARCHAR
+TEXT,NVARCHAR(MAX),PostgreSQL TEXT = SQL Server NVARCHAR(MAX)
+DATE,DATE,Identical
+TIMESTAMPTZ,DATETIME2,PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2
+BOOLEAN,BIT,PostgreSQL BOOLEAN = SQL Server BIT
+,,,,,
+=====================================================================================,,,,,
+FIELD NAME DIFFERENCES,,,,,
+,,,,,
+PostgreSQL Field,SQL Server Field,Notes
+synced_to_secure,synced_to_portal,Opposite direction flag (secure = PostgreSQL, portal = SQL Server)
+synced_to_secure_at,synced_to_portal_at,Corresponding timestamp field
+,,,,,
+=====================================================================================,,,,,
+SQL SERVER ONLY FIELDS,,,,,
+,,,,,
+Field Name,Data Type,Purpose,Notes
+RequestID_old,INT NULL,Preserves old RequestID,Created during migration when RequestID was changed from IDENTITY to regular INT
+,,,,,
+IMPORTANT NOTES,,,,,
+,,,,,
+1. These tables are direct mirrors - almost all fields map 1:1,,,,,
+2. Only difference is synced_to_secure vs synced_to_portal (opposite direction flags),,,,,
+3. SQL Server has RequestID_old field from migration,,,,,
+4. Data type differences are handled automatically by database drivers,,,,,
+5. Both tables use same field names and structure,,,,,

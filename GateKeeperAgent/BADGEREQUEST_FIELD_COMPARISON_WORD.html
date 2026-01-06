@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>BadgeRequest Table Field Comparison - PostgreSQL vs SQL Server</title>
+    <style>
+        body {
+            font-family: 'Calibri', 'Arial', sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-bottom: 2px solid #95a5a6;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #7f8c8d;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+            font-size: 9pt;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 6px;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tr:hover {
+            background-color: #e8f4f8;
+        }
+        .mapped {
+            background-color: #d4edda;
+        }
+        .sqlserver-only {
+            background-color: #d1ecf1;
+        }
+        .name-difference {
+            background-color: #fff3cd;
+        }
+        .section-divider {
+            border-top: 3px solid #95a5a6;
+            margin: 30px 0;
+            padding-top: 20px;
+        }
+        .code-location {
+            font-family: 'Courier New', monospace;
+            background-color: #ecf0f1;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 9pt;
+        }
+        .special-note {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 15px 0;
+        }
+        .summary-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .diagram-container {
+            background-color: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .status-mapped {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-sqlserver-only {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        .status-name-diff {
+            color: #856404;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>BadgeRequest Table Field Comparison</h1>
+    <p><strong>PostgreSQL vs SQL Server Schema Mapping</strong></p>
+    <p><strong>Generated:</strong> January 27, 2025 (Final rebuild with verified SQL Server schema)</p>
+
+    <h2>Overview</h2>
+    <p>This document provides a comprehensive field-by-field comparison between:</p>
+    <ul>
+        <li><strong>PostgreSQL:</strong> <code>public.BadgeRequest</code> and <code>public.BadgeRequest_Contractor</code></li>
+        <li><strong>SQL Server:</strong> <code>gk.BadgeRequest</code> and <code>gk.BadgeRequest_Contractor</code></li>
+    </ul>
+
+    <div class="summary-box">
+        <h3>Key Finding</h3>
+        <p><strong>These tables are direct mirrors!</strong> Almost all fields map 1:1 between PostgreSQL and SQL Server.</p>
+        <p><strong>BadgeRequest:</strong> 20 PostgreSQL fields map to 20 SQL Server fields (plus 1 SQL Server-only field: RequestID_old)</p>
+        <p><strong>BadgeRequest_Contractor:</strong> 15 PostgreSQL fields map to 15 SQL Server fields (perfect match)</p>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <h2>1. BadgeRequest Table Comparison</h2>
+    <p><strong>PostgreSQL Table:</strong> <code>public.BadgeRequest</code><br>
+    <strong>SQL Server Table:</strong> <code>gk.BadgeRequest</code></p>
+
+    <div class="diagram-container">
+        <h3>Table Relationship Diagram</h3>
+        <pre style="text-align: left; background: white; padding: 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 9pt;">
+PostgreSQL (Portal)                    SQL Server (Secure)
+┌─────────────────────────────┐        ┌─────────────────────────────┐
+│ BadgeRequest                 │        │ BadgeRequest                 │
+├─────────────────────────────┤        ├─────────────────────────────┤
+│ RequestID (PK)               │═══════▶│ RequestID (PK)               │
+│ MotivaApproverID            │═══════▶│ MotivaApproverID            │
+│ requestStatus               │═══════▶│ requestStatus               │
+│ RequestType                 │═══════▶│ RequestType                 │
+│ JobStart                    │═══════▶│ JobStart                    │
+│ JobEnd                      │═══════▶│ JobEnd                      │
+│ JobDescription              │═══════▶│ JobDescription              │
+│ AfterHours                  │═══════▶│ AfterHours                  │
+│ ISNetStatus                 │═══════▶│ ISNetStatus                 │
+│ WorkDepartment              │═══════▶│ WorkDepartment              │
+│ companyID                   │═══════▶│ companyID                   │
+│ SubContractor               │═══════▶│ SubContractor               │
+│ created_at                 │═══════▶│ created_at                 │
+│ updated_at                 │═══════▶│ updated_at                 │
+│ facilityID                 │═══════▶│ facilityID                 │
+│ submitted_by_user_id       │═══════▶│ submitted_by_user_id       │
+│ synced_to_secure           │═══════▶│ synced_to_portal           │
+│ synced_to_secure_at        │═══════▶│ synced_to_portal_at        │
+│ internal_request_id         │═══════▶│ internal_request_id         │
+│ last_modified_by           │═══════▶│ last_modified_by           │
+│ sync_version               │═══════▶│ sync_version               │
+│                             │        │                              │
+│                             │        │ RequestID_old (SQL Server)   │
+└─────────────────────────────┘        └─────────────────────────────┘
+        </pre>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Field</th>
+                <th>PostgreSQL Data Type</th>
+                <th>SQL Server Field</th>
+                <th>SQL Server Data Type</th>
+                <th>Mapping Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="mapped">
+                <td><strong>RequestID</strong></td>
+                <td>SERIAL (INTEGER)</td>
+                <td><strong>RequestID</strong></td>
+                <td>INT IDENTITY(1,1)</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Primary Key - PostgreSQL SERIAL → SQL Server IDENTITY</td>
+            </tr>
+            <tr class="sqlserver-only">
+                <td><em>(not in PostgreSQL)</em></td>
+                <td>N/A</td>
+                <td><strong>RequestID_old</strong></td>
+                <td>INT NULL</td>
+                <td class="status-sqlserver-only">❌ SQL SERVER ONLY</td>
+                <td>Preserves old RequestID after migration</td>
+            </tr>
+            <tr class="mapped">
+                <td>MotivaApproverID</td>
+                <td>BIGINT NULL</td>
+                <td>MotivaApproverID</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to Approver table</td>
+            </tr>
+            <tr class="mapped">
+                <td>requestStatus</td>
+                <td>VARCHAR(50) NOT NULL DEFAULT 'pending'</td>
+                <td>requestStatus</td>
+                <td>NVARCHAR(50) NOT NULL DEFAULT 'pending'</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Check constraint: 'pending', 'approved', 'rejected'</td>
+            </tr>
+            <tr class="mapped">
+                <td>RequestType</td>
+                <td>VARCHAR(50) NULL</td>
+                <td>RequestType</td>
+                <td>NVARCHAR(50) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Check constraint: 'New Request', 'Renewal'</td>
+            </tr>
+            <tr class="mapped">
+                <td>JobStart</td>
+                <td>DATE NULL</td>
+                <td>JobStart</td>
+                <td>DATE NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Date field - same type in both databases</td>
+            </tr>
+            <tr class="mapped">
+                <td>JobEnd</td>
+                <td>DATE NULL</td>
+                <td>JobEnd</td>
+                <td>DATE NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Date field - same type in both databases</td>
+            </tr>
+            <tr class="mapped">
+                <td>JobDescription</td>
+                <td>TEXT NULL</td>
+                <td>JobDescription</td>
+                <td>NVARCHAR(MAX) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(MAX)</td>
+            </tr>
+            <tr class="mapped">
+                <td>AfterHours</td>
+                <td>VARCHAR(10) NULL</td>
+                <td>AfterHours</td>
+                <td>NVARCHAR(10) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Check constraint: 'yes', 'no'</td>
+            </tr>
+            <tr class="mapped">
+                <td>ISNetStatus</td>
+                <td>BIGINT NULL</td>
+                <td>ISNetStatus</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to IsNetStatus table</td>
+            </tr>
+            <tr class="mapped">
+                <td>WorkDepartment</td>
+                <td>BIGINT NULL</td>
+                <td>WorkDepartment</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to WorkDepartment table</td>
+            </tr>
+            <tr class="mapped">
+                <td>companyID</td>
+                <td>BIGINT NULL</td>
+                <td>companyID</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to Company table</td>
+            </tr>
+            <tr class="mapped">
+                <td>SubContractor</td>
+                <td>TEXT NULL</td>
+                <td>SubContractor</td>
+                <td>NVARCHAR(500) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(500)</td>
+            </tr>
+            <tr class="mapped">
+                <td>created_at</td>
+                <td>TIMESTAMPTZ NOT NULL DEFAULT NOW()</td>
+                <td>created_at</td>
+                <td>DATETIME2 NOT NULL DEFAULT GETDATE()</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2</td>
+            </tr>
+            <tr class="mapped">
+                <td>updated_at</td>
+                <td>TIMESTAMPTZ NOT NULL DEFAULT NOW()</td>
+                <td>updated_at</td>
+                <td>DATETIME2 NOT NULL DEFAULT GETDATE()</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Auto-updated via triggers</td>
+            </tr>
+            <tr class="mapped">
+                <td>facilityID</td>
+                <td>BIGINT NULL</td>
+                <td>facilityID</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to Facility table</td>
+            </tr>
+            <tr class="mapped">
+                <td>submitted_by_user_id</td>
+                <td>INTEGER NULL</td>
+                <td>submitted_by_user_id</td>
+                <td>INT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL INTEGER = SQL Server INT</td>
+            </tr>
+            <tr class="name-difference">
+                <td>synced_to_secure</td>
+                <td>BOOLEAN NULL</td>
+                <td>synced_to_portal</td>
+                <td>BIT NULL</td>
+                <td class="status-name-diff">⚠️ NAME DIFF</td>
+                <td>Field name differs: synced_to_secure → synced_to_portal (opposite direction flag)</td>
+            </tr>
+            <tr class="name-difference">
+                <td>synced_to_secure_at</td>
+                <td>TIMESTAMPTZ NULL</td>
+                <td>synced_to_portal_at</td>
+                <td>DATETIME2 NULL</td>
+                <td class="status-name-diff">⚠️ NAME DIFF</td>
+                <td>Field name differs: synced_to_secure_at → synced_to_portal_at</td>
+            </tr>
+            <tr class="mapped">
+                <td>internal_request_id</td>
+                <td>BIGINT NULL</td>
+                <td>internal_request_id</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Stores cross-reference ID</td>
+            </tr>
+            <tr class="mapped">
+                <td>last_modified_by</td>
+                <td>TEXT NULL</td>
+                <td>last_modified_by</td>
+                <td>NVARCHAR(MAX) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(MAX)</td>
+            </tr>
+            <tr class="mapped">
+                <td>sync_version</td>
+                <td>INTEGER NULL</td>
+                <td>sync_version</td>
+                <td>INT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL INTEGER = SQL Server INT</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>2. BadgeRequest_Contractor Table Comparison</h2>
+    <p><strong>PostgreSQL Table:</strong> <code>public.BadgeRequest_Contractor</code><br>
+    <strong>SQL Server Table:</strong> <code>gk.BadgeRequest_Contractor</code></p>
+
+    <div class="diagram-container">
+        <h3>Table Relationship Diagram</h3>
+        <pre style="text-align: left; background: white; padding: 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 9pt;">
+PostgreSQL (Portal)                    SQL Server (Secure)
+┌─────────────────────────────┐        ┌─────────────────────────────┐
+│ BadgeRequest_Contractor     │        │ BadgeRequest_Contractor     │
+├─────────────────────────────┤        ├─────────────────────────────┤
+│ id (PK)                      │═══════▶│ id (PK)                      │
+│ RequestID (FK)              │═══════▶│ RequestID (FK)              │
+│ ContractorID                 │═══════▶│ ContractorID                │
+│ lastName                     │═══════▶│ lastName                     │
+│ firstName                    │═══════▶│ firstName                    │
+│ contractorname               │═══════▶│ contractorname               │
+│ AccessTypeID                 │═══════▶│ AccessTypeID                │
+│ vehicle_type                 │═══════▶│ vehicle_type                │
+│ vehicle_color                │═══════▶│ vehicle_color               │
+│ vehicle_license_plate        │═══════▶│ vehicle_license_plate       │
+│ GateID                       │═══════▶│ GateID                       │
+│ created_at                   │═══════▶│ created_at                  │
+│ updated_at                   │═══════▶│ updated_at                   │
+│ processedDate                │═══════▶│ processedDate                │
+│ badgeProcessor               │═══════▶│ badgeProcessor              │
+│ badgeAction                  │═══════▶│ badgeAction                 │
+└─────────────────────────────┘        └─────────────────────────────┘
+        </pre>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Field</th>
+                <th>PostgreSQL Data Type</th>
+                <th>SQL Server Field</th>
+                <th>SQL Server Data Type</th>
+                <th>Mapping Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="mapped">
+                <td><strong>id</strong></td>
+                <td>SERIAL (INTEGER)</td>
+                <td><strong>id</strong></td>
+                <td>INT IDENTITY(1,1)</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Primary Key - PostgreSQL SERIAL → SQL Server IDENTITY</td>
+            </tr>
+            <tr class="mapped">
+                <td>RequestID</td>
+                <td>INTEGER NOT NULL</td>
+                <td>RequestID</td>
+                <td>INT NOT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to BadgeRequest - CASCADE DELETE</td>
+            </tr>
+            <tr class="mapped">
+                <td>ContractorID</td>
+                <td>BIGINT NULL</td>
+                <td>ContractorID</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to Contractor table</td>
+            </tr>
+            <tr class="mapped">
+                <td>lastName</td>
+                <td>VARCHAR(100) NULL</td>
+                <td>lastName</td>
+                <td>NVARCHAR(100) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL VARCHAR = SQL Server NVARCHAR</td>
+            </tr>
+            <tr class="mapped">
+                <td>firstName</td>
+                <td>VARCHAR(100) NULL</td>
+                <td>firstName</td>
+                <td>NVARCHAR(100) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL VARCHAR = SQL Server NVARCHAR</td>
+            </tr>
+            <tr class="mapped">
+                <td>contractorname</td>
+                <td>VARCHAR(202) NULL</td>
+                <td>contractorname</td>
+                <td>NVARCHAR(202) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Auto-populated via trigger: lastName + ', ' + firstName</td>
+            </tr>
+            <tr class="mapped">
+                <td>AccessTypeID</td>
+                <td>BIGINT NULL</td>
+                <td>AccessTypeID</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to AccessType table</td>
+            </tr>
+            <tr class="mapped">
+                <td>vehicle_type</td>
+                <td>TEXT NULL</td>
+                <td>vehicle_type</td>
+                <td>NVARCHAR(100) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(100)</td>
+            </tr>
+            <tr class="mapped">
+                <td>vehicle_color</td>
+                <td>TEXT NULL</td>
+                <td>vehicle_color</td>
+                <td>NVARCHAR(100) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(100)</td>
+            </tr>
+            <tr class="mapped">
+                <td>vehicle_license_plate</td>
+                <td>TEXT NULL</td>
+                <td>vehicle_license_plate</td>
+                <td>NVARCHAR(50) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(50)</td>
+            </tr>
+            <tr class="mapped">
+                <td>GateID</td>
+                <td>BIGINT NULL</td>
+                <td>GateID</td>
+                <td>BIGINT NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Foreign Key to Gate table</td>
+            </tr>
+            <tr class="mapped">
+                <td>created_at</td>
+                <td>TIMESTAMPTZ NOT NULL DEFAULT NOW()</td>
+                <td>created_at</td>
+                <td>DATETIME2 NOT NULL DEFAULT GETDATE()</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2</td>
+            </tr>
+            <tr class="mapped">
+                <td>updated_at</td>
+                <td>TIMESTAMPTZ NOT NULL DEFAULT NOW()</td>
+                <td>updated_at</td>
+                <td>DATETIME2 NOT NULL DEFAULT GETDATE()</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Auto-updated via triggers</td>
+            </tr>
+            <tr class="mapped">
+                <td>processedDate</td>
+                <td>TIMESTAMPTZ NULL</td>
+                <td>processedDate</td>
+                <td>DATETIME2 NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2</td>
+            </tr>
+            <tr class="mapped">
+                <td>badgeProcessor</td>
+                <td>TEXT NULL</td>
+                <td>badgeProcessor</td>
+                <td>NVARCHAR(200) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(200)</td>
+            </tr>
+            <tr class="mapped">
+                <td>badgeAction</td>
+                <td>VARCHAR(50) NULL</td>
+                <td>badgeAction</td>
+                <td>NVARCHAR(50) NULL</td>
+                <td class="status-mapped">✅ MAPPED</td>
+                <td>Check constraint: 'Updated', 'Printed'</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>Summary of Field Mappings</h2>
+
+    <div class="summary-box">
+        <h3>BadgeRequest Table</h3>
+        <ul>
+            <li><strong>PostgreSQL Fields:</strong> 20 fields</li>
+            <li><strong>SQL Server Fields:</strong> 22 fields</li>
+            <li><strong>Mapped Fields:</strong> 20 fields</li>
+            <li><strong>SQL Server Only:</strong> 1 field (RequestID_old)</li>
+            <li><strong>Name Differences:</strong> 2 fields (synced_to_secure → synced_to_portal)</li>
+        </ul>
+    </div>
+
+    <div class="summary-box">
+        <h3>BadgeRequest_Contractor Table</h3>
+        <ul>
+            <li><strong>PostgreSQL Fields:</strong> 15 fields</li>
+            <li><strong>SQL Server Fields:</strong> 15 fields</li>
+            <li><strong>Mapped Fields:</strong> 15 fields (perfect match!)</li>
+            <li><strong>Unmapped Fields:</strong> 0</li>
+        </ul>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <h2>Data Type Mappings</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Type</th>
+                <th>SQL Server Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="mapped">
+                <td>SERIAL</td>
+                <td>IDENTITY(1,1)</td>
+                <td>Auto-increment primary key</td>
+            </tr>
+            <tr class="mapped">
+                <td>INTEGER</td>
+                <td>INT</td>
+                <td>Same concept, different name</td>
+            </tr>
+            <tr class="mapped">
+                <td>BIGINT</td>
+                <td>BIGINT</td>
+                <td>Identical</td>
+            </tr>
+            <tr class="mapped">
+                <td>VARCHAR(n)</td>
+                <td>NVARCHAR(n)</td>
+                <td>PostgreSQL VARCHAR = SQL Server NVARCHAR</td>
+            </tr>
+            <tr class="mapped">
+                <td>TEXT</td>
+                <td>NVARCHAR(MAX)</td>
+                <td>PostgreSQL TEXT = SQL Server NVARCHAR(MAX)</td>
+            </tr>
+            <tr class="mapped">
+                <td>DATE</td>
+                <td>DATE</td>
+                <td>Identical</td>
+            </tr>
+            <tr class="mapped">
+                <td>TIMESTAMPTZ</td>
+                <td>DATETIME2</td>
+                <td>PostgreSQL TIMESTAMPTZ = SQL Server DATETIME2</td>
+            </tr>
+            <tr class="mapped">
+                <td>BOOLEAN</td>
+                <td>BIT</td>
+                <td>PostgreSQL BOOLEAN = SQL Server BIT</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>Field Name Differences</h2>
+    <div class="special-note">
+        <h3>Sync Flag Fields</h3>
+        <p>The only field name differences are the sync tracking flags, which use opposite naming:</p>
+        <ul>
+            <li><strong>PostgreSQL:</strong> <code>synced_to_secure</code> - indicates if synced TO SQL Server</li>
+            <li><strong>SQL Server:</strong> <code>synced_to_portal</code> - indicates if synced TO PostgreSQL</li>
+        </ul>
+        <p>This makes sense because each database tracks whether it has synced data TO the other database.</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Field</th>
+                <th>SQL Server Field</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="name-difference">
+                <td>synced_to_secure</td>
+                <td>synced_to_portal</td>
+                <td>Opposite direction flag (secure = PostgreSQL, portal = SQL Server)</td>
+            </tr>
+            <tr class="name-difference">
+                <td>synced_to_secure_at</td>
+                <td>synced_to_portal_at</td>
+                <td>Corresponding timestamp field</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>SQL Server Only Fields</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Field Name</th>
+                <th>Data Type</th>
+                <th>Purpose</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="sqlserver-only">
+                <td>RequestID_old</td>
+                <td>INT NULL</td>
+                <td>Preserves old RequestID</td>
+                <td>Created during migration when RequestID was changed from IDENTITY to regular INT</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>Important Notes</h2>
+    <ol>
+        <li><strong>Direct Mirror Tables:</strong> These tables are direct mirrors - almost all fields map 1:1 between PostgreSQL and SQL Server</li>
+        <li><strong>Perfect Match:</strong> BadgeRequest_Contractor has a perfect 15-field match with no differences</li>
+        <li><strong>Sync Flags:</strong> The only naming difference is the sync flags (synced_to_secure vs synced_to_portal), which makes sense as each database tracks sync TO the other</li>
+        <li><strong>Migration Field:</strong> SQL Server has RequestID_old field from a previous migration</li>
+        <li><strong>Data Type Compatibility:</strong> All data type differences are handled automatically by database drivers</li>
+        <li><strong>Same Structure:</strong> Both tables use the same field names and structure, making sync straightforward</li>
+    </ol>
+
+</body>
+</html>

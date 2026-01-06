@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>GateKeeper Agent Field Mapping Documentation</title>
+    <style>
+        body {
+            font-family: 'Calibri', 'Arial', sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+            border-bottom: 2px solid #95a5a6;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #7f8c8d;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 20px 0;
+            font-size: 11pt;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tr:hover {
+            background-color: #e8f4f8;
+        }
+        .section-divider {
+            border-top: 3px solid #95a5a6;
+            margin: 30px 0;
+            padding-top: 20px;
+        }
+        .code-location {
+            font-family: 'Courier New', monospace;
+            background-color: #ecf0f1;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 10pt;
+        }
+        .special-note {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            margin: 15px 0;
+        }
+        .summary-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .issue-box {
+            background-color: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>GateKeeper Agent Field Mapping Documentation</h1>
+    <p><strong>Generated:</strong> January 27, 2025</p>
+    <p>This document provides a comprehensive visual mapping of all fields synced between PostgreSQL (Portal) and SQL Server (Secure) databases.</p>
+
+    <h2>Sync Direction Overview</h2>
+    <ol>
+        <li><strong>SQL Server → PostgreSQL</strong> (Lookup Tables & Approvers)
+            <ul>
+                <li>Contractors, Companies, AccessTypes, Gates, Facilities, WorkDepartments, IsNetStatuses, Approvers</li>
+            </ul>
+        </li>
+        <li><strong>PostgreSQL → SQL Server</strong> (Job Requests)
+            <ul>
+                <li>BadgeRequest → JobRequest</li>
+                <li>BadgeRequest_Contractor → JobRequestContractor</li>
+                <li>BadgeRequest_Contractor.GateID → JobRequestContractorGate</li>
+            </ul>
+        </li>
+        <li><strong>SQL Server → PostgreSQL</strong> (Status Updates)
+            <ul>
+                <li>JobRequest.Status → BadgeRequest.requestStatus</li>
+            </ul>
+        </li>
+    </ol>
+
+    <div class="section-divider"></div>
+
+    <h2>1. CONTRACTOR Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.Contractor</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>contractor</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:335-466</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>ContractorID</td><td>contractorid</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>LastName</td><td>lastname</td><td>varchar/text</td><td></td></tr>
+            <tr><td>FirstName</td><td>firstname</td><td>varchar/text</td><td></td></tr>
+            <tr><td>BadgeNum</td><td>badgenum</td><td>varchar/text</td><td></td></tr>
+            <tr><td>BadgeStatus</td><td>badgestatus</td><td>bigint</td><td>FK to badge_status table (validated)</td></tr>
+            <tr><td>BadgeType</td><td>badgetype</td><td>varchar/text</td><td></td></tr>
+            <tr><td>companyID</td><td>companyid</td><td>bigint</td><td>FK to company table</td></tr>
+            <tr><td>BackgroundDate</td><td>backgrounddate</td><td>date/timestamp</td><td></td></tr>
+            <tr><td>ISTC_BasicDate</td><td>istc_basicdate</td><td>date/timestamp</td><td></td></tr>
+            <tr><td>ISTC_PAMC09Date</td><td>istc_pamc09date</td><td>date/timestamp</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updatedat</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>2. COMPANY Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.Company</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>company</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:468-479</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>CompanyID</td><td>company_id</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>Name</td><td>name</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>3. ACCESS TYPE Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.AccessType</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>access_type</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:481-492</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>AccessTypeID</td><td>access_type_id</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>Name</td><td>name</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>4. GATE Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.Gate</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>gate</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:494-505</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>GateID</td><td>gate_id</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>Name</td><td>name</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>5. FACILITY Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.Facility</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>facility</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:507-528</p>
+    <div class="special-note">
+        <strong>Special Mapping:</strong> <code>FacilityID</code> maps to both <code>id</code> (PK) and <code>code</code> (as string)
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>FacilityID</td><td>id</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>FacilityID</td><td>code</td><td>text</td><td>Converted to string (for compatibility)</td></tr>
+            <tr><td>Name</td><td>name</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>6. WORK DEPARTMENT Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.WorkDepartment</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>work_department</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:530-541</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>WorkDepartmentID</td><td>work_department_id</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>Name</td><td>name</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>7. IS NET STATUS Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.IsNetStatus</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>is_net_status</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:543-554</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>IsNetStatusID</td><td>is_net_status_id</td><td>bigint</td><td>Primary Key</td></tr>
+            <tr><td>Color</td><td>color</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set on conflict</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>8. APPROVER Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.Approver</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>public.Approver</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: PostgresRepository.cs:748-846</p>
+    <div class="special-note">
+        <strong>Note:</strong> PostgreSQL table uses PascalCase column names with double quotes
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>ApproverID</td><td>ApproverID</td><td>bigint</td><td>Primary Key (PascalCase)</td></tr>
+            <tr><td>LastName</td><td>LastName</td><td>varchar(100)</td><td>NOT NULL (defaults to "")</td></tr>
+            <tr><td>FirstName</td><td>FirstName</td><td>varchar(100)</td><td>NOT NULL (defaults to "")</td></tr>
+            <tr><td>Approver</td><td>Approver</td><td>varchar(202)</td><td>NOT NULL (defaults to "")</td></tr>
+            <tr><td>Title</td><td>Title</td><td>varchar(100)</td><td>NULL</td></tr>
+            <tr><td>Department</td><td>Department</td><td>varchar(100)</td><td>NULL</td></tr>
+            <tr><td>Notes</td><td>Notes</td><td>text</td><td>NULL</td></tr>
+            <tr><td>ApproverEmail</td><td>ApproverEmail</td><td>varchar(255)</td><td>NULL</td></tr>
+            <tr><td>Status</td><td>Status</td><td>varchar(50)</td><td>NULL</td></tr>
+            <tr><td>CreatedAt</td><td>CreatedAt</td><td>timestamptz</td><td>NOT NULL (defaults to UtcNow if null)</td></tr>
+            <tr><td>UpdatedAt</td><td>UpdatedAt</td><td>timestamptz</td><td>NOT NULL (defaults to UtcNow if null)</td></tr>
+            <tr><td>FacilityID</td><td>FacilityID</td><td>integer</td><td>NOT NULL (defaults to 0 if null)</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>9. JOB REQUEST Sync (PostgreSQL → SQL Server)</h2>
+    <p><strong>Source:</strong> <code>BadgeRequest</code> (PostgreSQL)<br>
+    <strong>Target:</strong> <code>gk.JobRequest</code> (SQL Server)</p>
+    <p class="code-location">Code Location: Query: PostgresRepository.cs:607-681 | Insert: SqlServerRepository.cs:138-237 | Mark Imported: PostgresRepository.cs:706-732</p>
+    <div class="special-note">
+        <strong>Special Processing:</strong><br>
+        • <code>submitted_by_user_id</code> (UUID) → Lookup <code>portal_user.email</code> → Lookup <code>gk.SiteUser.SiteUserID</code> by email<br>
+        • Date conversion: PostgreSQL <code>date</code> → SQL Server <code>datetime</code> (DateOnly → DateTime)<br>
+        • After insert, <code>internal_request_id</code> is set back to PostgreSQL <code>BadgeRequest.internal_request_id</code>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Field</th>
+                <th>SQL Server Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>RequestID</td><td><em>(not mapped)</em></td><td>bigint</td><td>Portal ID (stored in internal_request_id)</td></tr>
+            <tr><td>facilityID</td><td>FacilityID</td><td>bigint</td><td>Required (throws if null)</td></tr>
+            <tr><td>WorkDepartment</td><td>WorkDepartmentID</td><td>bigint</td><td>Defaults to 1 if null</td></tr>
+            <tr><td>companyID</td><td>CompanyID</td><td>bigint</td><td>Required (throws if null)</td></tr>
+            <tr><td><em>(not in source)</em></td><td>AccessTypeID</td><td>bigint</td><td>Defaults to 1</td></tr>
+            <tr><td>ISNetStatus</td><td>IsNetStatusID</td><td>bigint</td><td>Defaults to 1 if null</td></tr>
+            <tr><td>submitted_by_user_id → email lookup</td><td>SubmittedByUserID</td><td>bigint</td><td>Looked up via SiteUser.Email</td></tr>
+            <tr><td><em>(not in source)</em></td><td>Status</td><td>varchar</td><td>Set to "Pending"</td></tr>
+            <tr><td>JobStart</td><td>RequestedStartDate</td><td>datetime</td><td>DateOnly converted to DateTime</td></tr>
+            <tr><td>JobEnd</td><td>RequestedEndDate</td><td>datetime</td><td>DateOnly converted to DateTime</td></tr>
+            <tr><td>JobDescription</td><td>Notes</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>JobRequestID</td><td>bigint</td><td>Auto-generated (returned)</td></tr>
+            <tr><td><em>(mapped back)</em></td><td>internal_request_id</td><td>bigint</td><td>Set after insert (SQL Server ID)</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>10. JOB REQUEST CONTRACTOR Sync (PostgreSQL → SQL Server)</h2>
+    <p><strong>Source:</strong> <code>BadgeRequest_Contractor</code> (PostgreSQL)<br>
+    <strong>Target:</strong> <code>gk.JobRequestContractor</code> (SQL Server)</p>
+    <p class="code-location">Code Location: Query: PostgresRepository.cs:683-692 | Insert: SqlServerRepository.cs:239-259 | Date assignment: SyncService.cs:473-475</p>
+    <div class="special-note">
+        <strong>Special Processing:</strong><br>
+        • Dates come from parent <code>BadgeRequest</code> (JobStart, JobEnd)<br>
+        • Dates are passed via <code>lineWithDates</code> object in sync code
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Field</th>
+                <th>SQL Server Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>id</td><td><em>(not mapped)</em></td><td>bigint</td><td>Portal contractor line ID</td></tr>
+            <tr><td>RequestID</td><td><em>(not mapped)</em></td><td>bigint</td><td>Links to BadgeRequest</td></tr>
+            <tr><td>ContractorID</td><td>ContractorID</td><td>bigint</td><td>Required (throws if null)</td></tr>
+            <tr><td><em>(from parent)</em></td><td>ContractorStartDate</td><td>datetime</td><td>From parent BadgeRequest.JobStart</td></tr>
+            <tr><td><em>(from parent)</em></td><td>ContractorEndDate</td><td>datetime</td><td>From parent BadgeRequest.JobEnd</td></tr>
+            <tr><td><em>(from parent)</em></td><td>Notes</td><td>varchar/text</td><td>From parent BadgeRequest.JobDescription</td></tr>
+            <tr><td>JobRequestID</td><td>JobRequestID</td><td>bigint</td><td>From parent insert (SQL Server JobRequestID)</td></tr>
+            <tr><td><em>(auto)</em></td><td>JobRequestContractorID</td><td>bigint</td><td>Auto-generated (returned)</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>11. JOB REQUEST CONTRACTOR GATE Sync (PostgreSQL → SQL Server)</h2>
+    <p><strong>Source:</strong> <code>BadgeRequest_Contractor.GateID</code> (PostgreSQL)<br>
+    <strong>Target:</strong> <code>gk.JobRequestContractorGate</code> (SQL Server)</p>
+    <p class="code-location">Code Location: Query: PostgresRepository.cs:694-704 | Insert: SqlServerRepository.cs:261-277</p>
+    <div class="special-note">
+        <strong>Special Processing:</strong><br>
+        • Query returns <code>GateID as gate_id</code> and <code>id as portal_job_request_contractor_id</code><br>
+        • Can use either <code>gate_id</code> or <code>GateID</code> field from result
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>PostgreSQL Field</th>
+                <th>SQL Server Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>GateID (from BadgeRequest_Contractor)</td><td>GateID</td><td>bigint</td><td>Required (throws if null)</td></tr>
+            <tr><td>id (contractor line id)</td><td><em>(not mapped)</em></td><td>bigint</td><td>Used to query gates</td></tr>
+            <tr><td>JobRequestContractorID</td><td>JobRequestContractorID</td><td>bigint</td><td>From parent insert</td></tr>
+            <tr><td><em>(auto)</em></td><td>JobRequestContractorGateID</td><td>bigint</td><td>Auto-generated</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>12. JOB REQUEST STATUS Sync (SQL Server → PostgreSQL)</h2>
+    <p><strong>Source:</strong> <code>gk.JobRequest</code> (SQL Server)<br>
+    <strong>Target:</strong> <code>BadgeRequest</code> (PostgreSQL)</p>
+    <p class="code-location">Code Location: Query: SqlServerRepository.cs:279-285 | Update: PostgresRepository.cs:734-744</p>
+    <div class="special-note">
+        <strong>Matching:</strong> Uses <code>internal_request_id = JobRequestID</code> to match records
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>SQL Server Field</th>
+                <th>PostgreSQL Field</th>
+                <th>Data Type</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>JobRequestID</td><td><em>(not mapped)</em></td><td>bigint</td><td>Used in WHERE clause</td></tr>
+            <tr><td>Status</td><td>requestStatus</td><td>varchar/text</td><td></td></tr>
+            <tr><td><em>(auto)</em></td><td>updated_at</td><td>timestamptz</td><td>Auto-set</td></tr>
+        </tbody>
+    </table>
+
+    <div class="section-divider"></div>
+
+    <h2>Summary of Sync Operations</h2>
+    <div class="summary-box">
+        <h3>SQL Server → PostgreSQL (Lookup Tables)</h3>
+        <ol>
+            <li>✅ Contractors</li>
+            <li>✅ Companies</li>
+            <li>✅ AccessTypes</li>
+            <li>✅ Gates</li>
+            <li>✅ Facilities</li>
+            <li>✅ WorkDepartments</li>
+            <li>✅ IsNetStatuses</li>
+            <li>✅ Approvers</li>
+        </ol>
+
+        <h3>PostgreSQL → SQL Server (Job Requests)</h3>
+        <ol>
+            <li>✅ BadgeRequest → JobRequest</li>
+            <li>✅ BadgeRequest_Contractor → JobRequestContractor</li>
+            <li>✅ BadgeRequest_Contractor.GateID → JobRequestContractorGate</li>
+        </ol>
+
+        <h3>SQL Server → PostgreSQL (Status Updates)</h3>
+        <ol>
+            <li>✅ JobRequest.Status → BadgeRequest.requestStatus</li>
+        </ol>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <h2>Common Issues & Field Name Mismatches</h2>
+    
+    <h3>Case Sensitivity</h3>
+    <ul>
+        <li><strong>PostgreSQL:</strong> Uses mixed case for <code>BadgeRequest</code>, <code>BadgeRequest_Contractor</code>, <code>Approver</code> tables (PascalCase)</li>
+        <li><strong>SQL Server:</strong> Uses PascalCase for all tables</li>
+        <li><strong>PostgreSQL:</strong> Uses lowercase for lookup tables (<code>contractor</code>, <code>company</code>, etc.)</li>
+    </ul>
+
+    <h3>Field Name Differences</h3>
+    <ul>
+        <li><code>companyID</code> (PostgreSQL BadgeRequest) vs <code>CompanyID</code> (SQL Server)</li>
+        <li><code>facilityID</code> (PostgreSQL BadgeRequest) vs <code>FacilityID</code> (SQL Server)</li>
+        <li><code>WorkDepartment</code> (PostgreSQL BadgeRequest) vs <code>WorkDepartmentID</code> (SQL Server)</li>
+        <li><code>ISNetStatus</code> (PostgreSQL BadgeRequest) vs <code>IsNetStatusID</code> (SQL Server)</li>
+        <li><code>requestStatus</code> (PostgreSQL BadgeRequest) vs <code>Status</code> (SQL Server)</li>
+    </ul>
+
+    <h3>Data Type Conversions</h3>
+    <ul>
+        <li>PostgreSQL <code>date</code> → SQL Server <code>datetime</code> (DateOnly → DateTime)</li>
+        <li>PostgreSQL <code>UUID</code> (portal_user_id) → SQL Server <code>bigint</code> (via email lookup)</li>
+    </ul>
+
+    <h3>Missing Fields / Defaults</h3>
+    <ul>
+        <li><code>AccessTypeID</code> defaults to 1 in SQL Server (not in PostgreSQL BadgeRequest)</li>
+        <li><code>Status</code> defaults to "Pending" in SQL Server</li>
+        <li><code>WorkDepartmentID</code> defaults to 1 if null</li>
+        <li><code>IsNetStatusID</code> defaults to 1 if null</li>
+    </ul>
+
+    <div class="section-divider"></div>
+
+    <h2>Edit Instructions</h2>
+    <p>To correct field mappings, edit the following files:</p>
+    <ol>
+        <li><strong>Lookup Table Mappings:</strong> <code>PostgresRepository.cs</code> (lines 335-554)</li>
+        <li><strong>Approver Mapping:</strong> <code>PostgresRepository.cs</code> (lines 748-846)</li>
+        <li><strong>Job Request Query:</strong> <code>PostgresRepository.cs</code> (lines 607-681)</li>
+        <li><strong>Job Request Insert:</strong> <code>SqlServerRepository.cs</code> (lines 138-237)</li>
+        <li><strong>Contractor Line Insert:</strong> <code>SqlServerRepository.cs</code> (lines 239-259)</li>
+        <li><strong>Gate Insert:</strong> <code>SqlServerRepository.cs</code> (lines 261-277)</li>
+        <li><strong>Status Update:</strong> <code>PostgresRepository.cs</code> (lines 734-744)</li>
+    </ol>
+
+</body>
+</html>
+
+

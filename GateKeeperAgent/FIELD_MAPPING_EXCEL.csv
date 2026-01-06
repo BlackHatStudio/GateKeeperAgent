@@ -1,0 +1,172 @@
+GateKeeper Agent Field Mapping Documentation,,,
+Generated: 2025-01-27,,,
+,,,
+SYNC DIRECTION OVERVIEW,,,
+=====================================================================================,,,
+1. CONTRACTOR SYNC (SQL Server to PostgreSQL),,,
+Source: gk.Contractor (SQL Server),,,
+Target: contractor (PostgreSQL),,,
+Code Location: PostgresRepository.cs:335-466,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+ContractorID,contractorid,bigint,Primary Key
+LastName,lastname,varchar/text,
+FirstName,firstname,varchar/text,
+BadgeNum,badgenum,varchar/text,
+BadgeStatus,badgestatus,bigint,FK to badge_status table (validated)
+BadgeType,badgetype,varchar/text,
+companyID,companyid,bigint,FK to company table
+BackgroundDate,backgrounddate,date/timestamp,
+ISTC_BasicDate,istc_basicdate,date/timestamp,
+ISTC_PAMC09Date,istc_pamc09date,date/timestamp,
+(auto),updatedat,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+2. COMPANY SYNC (SQL Server to PostgreSQL),,,
+Source: gk.Company (SQL Server),,,
+Target: company (PostgreSQL),,,
+Code Location: PostgresRepository.cs:468-479,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+CompanyID,company_id,bigint,Primary Key
+Name,name,varchar/text,
+(auto),updated_at,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+3. ACCESS TYPE SYNC (SQL Server to PostgreSQL),,,
+Source: gk.AccessType (SQL Server),,,
+Target: access_type (PostgreSQL),,,
+Code Location: PostgresRepository.cs:481-492,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+AccessTypeID,access_type_id,bigint,Primary Key
+Name,name,varchar/text,
+(auto),updated_at,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+4. GATE SYNC (SQL Server to PostgreSQL),,,
+Source: gk.Gate (SQL Server),,,
+Target: gate (PostgreSQL),,,
+Code Location: PostgresRepository.cs:494-505,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+GateID,gate_id,bigint,Primary Key
+Name,name,varchar/text,
+(auto),updated_at,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+5. FACILITY SYNC (SQL Server to PostgreSQL),,,
+Source: gk.Facility (SQL Server),,,
+Target: facility (PostgreSQL),,,
+Code Location: PostgresRepository.cs:507-528,,,
+Special Mapping: FacilityID maps to both id (PK) and code (as string),,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+FacilityID,id,bigint,Primary Key
+FacilityID,code,text,Converted to string (for compatibility)
+Name,name,varchar/text,
+(auto),updated_at,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+6. WORK DEPARTMENT SYNC (SQL Server to PostgreSQL),,,
+Source: gk.WorkDepartment (SQL Server),,,
+Target: work_department (PostgreSQL),,,
+Code Location: PostgresRepository.cs:530-541,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+WorkDepartmentID,work_department_id,bigint,Primary Key
+Name,name,varchar/text,
+(auto),updated_at,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+7. IS NET STATUS SYNC (SQL Server to PostgreSQL),,,
+Source: gk.IsNetStatus (SQL Server),,,
+Target: is_net_status (PostgreSQL),,,
+Code Location: PostgresRepository.cs:543-554,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+IsNetStatusID,is_net_status_id,bigint,Primary Key
+Color,color,varchar/text,
+(auto),updated_at,timestamptz,Auto-set on conflict
+,,,
+=====================================================================================,,,
+8. APPROVER SYNC (SQL Server to PostgreSQL),,,
+Source: gk.Approver (SQL Server),,,
+Target: public.Approver (PostgreSQL),,,
+Code Location: PostgresRepository.cs:748-846,,,
+Note: PostgreSQL table uses PascalCase column names with double quotes,,,
+,,,
+SQL Server Field,PostgreSQL Field,Data Type,Notes
+ApproverID,ApproverID,bigint,Primary Key (PascalCase)
+LastName,LastName,varchar(100),"NOT NULL (defaults to """")"
+FirstName,FirstName,varchar(100),"NOT NULL (defaults to """")"
+Approver,Approver,varchar(202),"NOT NULL (defaults to """")"
+Title,Title,varchar(100),NULL
+Department,Department,varchar(100),NULL
+Notes,Notes,text,NULL
+ApproverEmail,ApproverEmail,varchar(255),NULL
+Status,Status,varchar(50),NULL
+CreatedAt,CreatedAt,timestamptz,NOT NULL (defaults to UtcNow if null)
+UpdatedAt,UpdatedAt,timestamptz,NOT NULL (defaults to UtcNow if null)
+FacilityID,FacilityID,integer,NOT NULL (defaults to 0 if null)
+,,,
+=====================================================================================,,,
+,,,
+,,,
+,,,
+,,,
+=====================================================================================,,,
+1. BADGEREQUEST TABLE COMPARISON,,,
+Source: PostgreSQL public.BadgeRequest to Target: SQL Server gk.BadgeRequest,,,
+Direct table-to-table comparison,,,
+this is a bi-directional sync maintaining most current update ,,,
+,,,
+PostgreSQL Field,SQL Server Field, Data Type,
+RequestID,RequestID,INT IDENTITY(1,
+(not in PostgreSQL),RequestID_old,INT NULL,
+MotivaApproverID,MotivaApproverID,BIGINT NULL,
+requestStatus,requestStatus,NVARCHAR(50) NOT NULL DEFAULT 'pending',
+RequestType,RequestType,NVARCHAR(50) NULL,
+JobStart,JobStart,DATE NULL,
+JobEnd,JobEnd,DATE NULL,
+JobDescription,JobDescription,NVARCHAR(MAX) NULL,
+AfterHours,AfterHours,NVARCHAR(10) NULL,
+ISNetStatus,ISNetStatus,BIGINT NULL,
+WorkDepartment,WorkDepartment,BIGINT NULL,
+companyID,companyID,BIGINT NULL,
+SubContractor,SubContractor,NVARCHAR(500) NULL,
+created_at,created_at,DATETIME2 NOT NULL DEFAULT GETDATE(),
+updated_at,updated_at,DATETIME2 NOT NULL DEFAULT GETDATE(),
+facilityID,facilityID,BIGINT NULL,
+submitted_by_user_id,submitted_by_user_id,INT NULL,
+synced_to_secure,synced_to_portal,BIT NULL,
+synced_to_secure_at,synced_to_portal_at,DATETIME2 NULL,
+internal_request_id,internal_request_id,BIGINT NULL,
+last_modified_by,last_modified_by,NVARCHAR(MAX) NULL,
+sync_version,sync_version,INT NULL,
+,,,
+=====================================================================================,,,
+2. BADGEREQUEST_CONTRACTOR TABLE COMPARISON,,,
+Source: PostgreSQL public.BadgeRequest_Contractor to� Target: SQL Server gk.BadgeRequest_Contractor,,,
+Direct table-to-table comparison,,,
+this is a bi-directional sync maintaining most current update ,,,
+,,,
+PostgreSQL Field,SQL Server Field,SQL Server Data Type,
+id,id,INT IDENTITY(1,
+RequestID,RequestID,INT NOT NULL,
+ContractorID,ContractorID,BIGINT NULL,
+lastName,lastName,NVARCHAR(100) NULL,
+firstName,firstName,NVARCHAR(100) NULL,
+contractorname,contractorname,NVARCHAR(202) NULL,
+AccessTypeID,AccessTypeID,BIGINT NULL,
+vehicle_type,vehicle_type,NVARCHAR(100) NULL,
+vehicle_color,vehicle_color,NVARCHAR(100) NULL,
+vehicle_license_plate,vehicle_license_plate,NVARCHAR(50) NULL,
+GateID,GateID,BIGINT NULL,
+created_at,created_at,DATETIME2 NOT NULL DEFAULT GETDATE(),
+updated_at,updated_at,DATETIME2 NOT NULL DEFAULT GETDATE(),
+processedDate,processedDate,DATETIME2 NULL,
+badgeProcessor,badgeProcessor,NVARCHAR(200) NULL,
+badgeAction,badgeAction,NVARCHAR(50) NULL,
+,,,
+=====================================================================================,,,
